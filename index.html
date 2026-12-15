@@ -407,6 +407,13 @@ ol.learn{margin:0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
 .safe{border-left:4px solid var(--red)}
 .safe ul{margin:6px 0 0;padding-left:1.2em}
 
+.tsl table.ft{width:100%;height:100%;border-collapse:collapse;font-size:.86em}
+.tsl table.ft th{background:#1D2D5F;color:#fff;font-weight:700;padding:.3cqw .7cqw;text-align:right}
+.tsl table.ft th:first-child{text-align:left}
+.tsl table.ft td{border-bottom:.1cqw solid #E2DFD8;padding:.25cqw .7cqw}
+.tsl table.ft td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tsl table.ft tr:nth-child(6) td{background:#E5F2EA;font-weight:800;color:#006838}
+
 </style>
 </head>
 <body>
@@ -520,6 +527,7 @@ ol.learn{margin:0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
   function norm(st){const S=Object.assign(blank(),st||{}); S.team=Object.assign({},TEAM_DEF,(st&&st.team)||{}); S.fin=Object.assign({},FIN_DEF,(st&&st.fin)||{}); ['f','score','keep','ai'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}}); return S}
   const st=load();
   let S=norm(st);
+  if(S.team.name===EXAMPLE.team.name&&!Object.values(S.fin).some(x=>+x>0)){S.fin=Object.assign({},EXAMPLE.fin);['payer','assume','proto'].forEach(k=>{if(!S.f[k]||k==='assume')S.f[k]=EXAMPLE.f[k]})}
   let tab=Number.isInteger(st.tab)?st.tab:0;
   function save(){try{localStorage.setItem(SK,JSON.stringify(Object.assign({},S,{tab})))}catch(e){}}
   const v=k=>String(k==='fin'?finText():k in S.team?S.team[k]:S.f[k]||'').trim();
@@ -665,18 +673,18 @@ ol.learn{margin:0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
       {title:'มีใครทำมาแล้วหรือยัง และเราต่างตรงไหน',blocks:[B(4,17,56,47,'งานที่คล้าย และเราเปิดต้นทางดูแล้ว','prior',{list:1}),B(62,17,34,29,'สิ่งที่ยืมมาใช้ได้','borrow'),B(62,48,34,16,'ค้นแล้วไม่พบ','notfound'),B(4,66,92,24,'จุดต่างของเรา','diff',{s:'quote'})]},
       {title:'ผลงานของเราทำงานอย่างไร',blocks:[B(4,17,58,73,'วิธีทำงานทีละขั้น','steps',{list:2}),B(64,17,32,20,'ประเภทของผลงาน','ptype',{s:'navy'}),B(64,39,32,27,'สิ่งที่ต้องมีหลังบ้าน','need'),B(64,68,32,22,'ต้นแบบของเรา','proto',{s:'green'})]},
       {title:'เราจะทดสอบอย่างไรก่อนใช้จริง',blocks:[B(4,17,45,24,'เราเชื่อว่า','t_believe',{s:'big'}),B(51,17,45,24,'เราจะทดสอบโดย','t_do'),B(4,43,45,22,'เราจะวัด','t_measure'),B(51,43,45,22,'เราถือว่าใช่เมื่อ','t_pass',{s:'green'}),B(4,67,45,23,'เข้าข่ายเครื่องมือแพทย์หรือไม่','device'),B(51,67,45,23,'มุมมองจากคนต่างวิชาชีพ','other',{s:'quote'})]},
-      {title:'โอกาสใหญ่แค่ไหน คุ้มหรือไม่ และวัดผลอย่างไร',blocks:[B(4,17,30,22,'ตัวชี้วัดหลัก','kpi_lag',{s:'big'}),B(36,17,30,22,'จากปัจจุบัน สู่เป้าหมาย',bt,{s:'red'}),B(68,17,28,22,'ตัวชี้วัดนำ','kpi_lead'),
-        B(4,41,30,30,'ขนาดของโอกาส (เคสต่อปี)',()=>{const r=fin();return (r.all||r.reach||r.c)?'ทั้งหมด '+fmt(r.all)+'\nเข้าถึงได้ '+fmt(r.reach)+'\nปีแรก '+fmt(r.c):''},{list:1,s:'navy'}),
-        B(36,41,30,30,'การเงินปีแรก',()=>{const r=fin();return r.has?'เงินจริงที่ได้ '+fmt(r.cash)+' บาท\nเวลาที่คืนให้ทีม '+fmt(r.hrs)+' ชั่วโมง\nต้นทุนรวม '+fmt(r.cost)+' บาท':''},{list:1}),
-        B(68,41,28,30,'ผลสุทธิ และการคืนทุน',()=>{const r=fin();return r.has?fmt(r.net)+' บาท\n'+(r.pay===null?'ยังไม่คืนทุนในปีแรก':r.pay===0?'ไม่มีเงินลงทุนครั้งแรก':'คืนทุนราวเดือนที่ '+r.pay):''},{s:'green'}),
-        B(4,73,36,17,'ใครใช้ ใครจ่าย ใครอนุมัติ','payer'),B(42,73,54,17,'ที่มาของตัวเลข และสมมติฐาน','assume')]},
+      {title:'ตลาดและการเงิน · โอกาสใหญ่แค่ไหน และคุ้มหรือไม่',blocks:[
+        B(4,16,92,11,'ตัวชี้วัดหลัก และเป้าหมาย',()=>{const a=v('kpi_lag'),b=bt(),c=v('kpi_lead');return a||b?[a,b].filter(Boolean).join('  ·  ')+(c?'  ·  ตัวชี้วัดนำ: '+c:''):''},{s:'big'}),
+        B(4,29,36,43,'ขนาดของโอกาส (ตลาด)',()=>{const r=fin(),m=x=>r.perCase>0?' · '+fmt(x*r.perCase)+' บาท':'';return (r.all||r.reach||r.c)?'ทั้งหมด '+fmt(r.all)+' เคส/ปี'+m(r.all)+'\nเข้าถึงได้ '+fmt(r.reach)+' เคส/ปี'+m(r.reach)+'\nปีแรก '+fmt(r.c)+' เคส'+m(r.c)+(r.perCase>0?'\nคุณค่าต่อเคส '+fmt(r.perCase)+' บาท':''):''},{list:1,s:'navy',empty:'ยังไม่ได้ใส่ตัวเลขในรอบที่ 6'}),
+        B(42,29,54,43,'ประมาณการการเงินปีแรก (บาท)',()=>'',{rows:(()=>{const r=fin();if(!r.has)return null;const S3=[0.7,1,1.3].map(m=>fin(m)),row=(l,k)=>[l].concat(S3.map(x=>fmt(x[k])));return [['รายการ','ระวัง','ฐาน','ดี'],row('จำนวนเคส','c'),row('เงินจริงที่ได้','cash'),row('มูลค่าเวลาที่ประหยัด','timeV'),row('ต้นทุนปีแรก','cost'),row('ผลสุทธิ','net'),['คืนทุน (เดือนที่)'].concat(S3.map(x=>x.pay===null?'ยังไม่คืน':x.pay===0?'–':String(x.pay)))]})(),empty:'ยังไม่ได้ใส่ตัวเลขในรอบที่ 6'}),
+        B(4,74,36,16,'ใครใช้ ใครจ่าย ใครอนุมัติ','payer'),B(42,74,54,16,'ที่มาของตัวเลข และสมมติฐาน','assume')]},
       {title:'สิ่งที่เราขอ และแผนต่อจากนี้',blocks:[B(4,17,42,46,'สิ่งที่เราขอ','ask',{list:1,s:'red'}),B(48,17,48,46,'แผน 3–6–12 เดือน','plan',{list:1}),B(4,65,92,25,'ความเสี่ยง และวิธีรับมือ','risk',{list:1})]},
       {title:'ทีมของเรา และการใช้ AI',blocks:[B(4,17,36,38,'ทีมของเรา','members',{list:1}),B(4,57,36,33,'เราใช้ AI ช่วยตรงไหน และตรวจอย่างไร','aiuse'),B(42,17,54,73,'สิ่งที่ทีมเก็บ แก้ หรือทิ้ง จากคำตอบของ AI',()=>keeps,{list:1})]}
     ];
   }
   function slideHTML(sl,i,N){
     if(sl.cover) return '<div class="tsw"><div class="tsl cv"><div class="k">AI Tools for Clinical Innovation</div><h1>'+esc(sl.title)+'</h1><div class="ln"></div><p>'+(sl.sub?esc(sl.sub):'<span style="opacity:.6">ประโยคเดียวของเรา</span>')+'</p><div class="mm">'+esc(sl.meta||'ชื่อกลุ่ม · หน่วยงาน')+'</div><img alt="" src="'+MASCOT_SRC+'"></div></div>';
-    const body=b=>{const L=lines(b.text); if(!L.length) return '<span class="phx">ยังไม่ได้บันทึก</span>'; if(b.list) return '<'+(b.list===2?'ol':'ul')+'>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+(b.list===2?'ol':'ul')+'>'; return esc(b.text)};
+    const body=b=>{if(b.rows) return '<table class="ft">'+b.rows.map((r,i)=>'<tr>'+r.map((c,k)=>(i===0?'<th>':'<td'+(k?' class="num"':'')+'>')+esc(c)+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')+'</table>'; const L=lines(b.text); if(!L.length) return '<span class="phx">'+(b.empty||'ยังไม่ได้บันทึก')+'</span>'; if(b.list) return '<'+(b.list===2?'ol':'ul')+'>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+(b.list===2?'ol':'ul')+'>'; return esc(b.text)};
     return '<div class="tsw"><div class="tsl"><div class="th"><h2>'+esc(sl.title)+'</h2><span>'+esc(v('title')||v('idea')||'')+'</span></div>'+
       sl.blocks.map(b=>'<div class="bk '+(b.s||'')+'" style="left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%"><b>'+esc(b.label)+'</b><div class="tx" data-fit>'+body(b)+'</div></div>').join('')+
       '<div class="tf"><span>'+esc([v('name'),v('unit')].filter(Boolean).join(' · ')||'ชื่อกลุ่ม')+'</span><span>'+(i+1)+' / '+N+'</span></div></div></div>';
@@ -685,7 +693,7 @@ ol.learn{margin:0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
   function outlineText(){
     const D=deck(); let t='';
     D.forEach((sl,i)=>{ if(sl.cover){t+='สไลด์ 1 · หน้าปก\nชื่อผลงาน: '+sl.title+'\nประโยคเดียว: '+(sl.sub||'[ต้องเติม]')+'\nทีม: '+(sl.meta||'[ต้องเติม]')+'\n\n';return}
-      t+='สไลด์ '+(i+1)+' · '+sl.title+'\n'+sl.blocks.map(b=>'- '+b.label+': '+(String(b.text||'').trim().replace(/\n/g,' / ')||'[ต้องเติม]')).join('\n')+'\n\n'});
+      t+='สไลด์ '+(i+1)+' · '+sl.title+'\n'+sl.blocks.map(b=>'- '+b.label+': '+(b.rows?b.rows.map(r=>r.join(' | ')).join(' / '):(String(b.text||'').trim().replace(/\n/g,' / ')||'[ต้องเติม]'))).join('\n')+'\n\n'});
     return t.trim();
   }
   const P_SLIDE=()=>'บทบาทของ AI: คุณคือนักออกแบบสไลด์นำเสนอผลงานนวัตกรรมในโรงพยาบาล\n\nงานที่ให้ทำ:\nสร้างสไลด์นำเสนอ 10 หน้า จากเนื้อหาด้านล่าง ใช้เนื้อหาตามนี้เท่านั้น ห้ามเพิ่มตัวเลขหรือข้อมูลใหม่\n\n'+outlineText()+'\n\nรูปแบบคำตอบ: สไลด์ 16:9 ภาษาไทย หัวสไลด์เป็นประโยคที่บอกข้อสรุปของหน้านั้น ข้อความต่อหน้าไม่เกิน 40 คำ ใช้แผนภาพหรือตารางแทนข้อความเมื่อทำได้ โทนสีสุภาพ อ่านง่ายจากหลังห้อง ช่องที่เขียนว่า [ต้องเติม] ให้คงไว้ตามนั้น';
@@ -753,7 +761,8 @@ ol.learn{margin:0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
           s.addShape(P.ShapeType.roundRect,{x,y,w,h,rectRadius:0.08,fill:{color:sty[0]},line:{color:sty[1],width:1}});
           s.addText(b.label,{x:x+0.12,y:y+0.06,w:w-0.24,h:0.32,fontFace:FONT,fontSize:11,bold:true,color:sty[2],valign:'middle',margin:0});
           const L=lines(b.text), base={x:x+0.12,y:y+0.4,w:w-0.24,h:Math.max(0.3,h-0.5),fontFace:FONT,fontSize:b.s==='big'||b.s==='red'?17:14,color:sty[3],bold:b.s==='big'||b.s==='red',italic:b.s==='quote',valign:'top',margin:0,fit:'shrink'};
-          if(!L.length) s.addText('ยังไม่ได้บันทึก',Object.assign({},base,{color:C.ph,italic:true,bold:false}));
+          if(b.rows) s.addTable(b.rows.map((r,ri)=>r.map((c,ci)=>({text:c,options:{bold:ri===0||ri===5,color:ri===0?C.white:C.ink,fill:{color:ri===0?C.navy:ri===5?C.greenT:C.white},align:ci?'right':'left'}}))),{x:x+0.12,y:y+0.42,w:w-0.24,colW:[(w-0.24)*0.4,(w-0.24)*0.2,(w-0.24)*0.2,(w-0.24)*0.2],fontFace:FONT,fontSize:12,border:{type:'solid',color:C.line,pt:0.75},margin:[3,6,3,6]});
+          else if(!L.length) s.addText(b.empty||'ยังไม่ได้บันทึก',Object.assign({},base,{color:C.ph,italic:true,bold:false}));
           else if(b.list) s.addText(L.map(t=>({text:t,options:{bullet:b.list===2?{type:'number'}:true,breakLine:true}})),base);
           else s.addText(String(b.text).trim(),base);
         });
